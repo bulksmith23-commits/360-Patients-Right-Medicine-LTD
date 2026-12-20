@@ -117,6 +117,8 @@ export async function POST(request: Request) {
     const time = typeof fields.time === "string" ? fields.time.trim() : "";
     const method = typeof fields.method === "string" ? fields.method.trim() : "";
     const message = typeof fields.message === "string" ? fields.message.trim() : "";
+    const preferredContact = typeof fields.preferredContact === "string" ? fields.preferredContact.trim() : "";
+    const telegramUsername = typeof fields.telegramUsername === "string" ? fields.telegramUsername.trim() : "";
 
     if (
       !name || name.length > 100 ||
@@ -125,6 +127,9 @@ export async function POST(request: Request) {
       !isValidDate(date) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
       !["Online video", "Email consultation"].includes(method) ||
+      !["Email", "Telegram"].includes(preferredContact) ||
+      (preferredContact === "Telegram" && !/^@[A-Za-z0-9_]{5,32}$/.test(telegramUsername)) ||
+      telegramUsername.length > 33 ||
       message.length > 1_500
     ) {
       return jsonError("Please check the required fields and try again. Enquiries must be 1,500 characters or fewer.", 400);
@@ -157,6 +162,8 @@ export async function POST(request: Request) {
           `Preferred date: ${date}`,
           `Preferred time: ${time}`,
           `Method: ${method}`,
+          `Preferred reply channel: ${preferredContact}`,
+          `Telegram username: ${telegramUsername || "Not provided"}`,
           `Enquiry: ${message || "Not provided"}`,
           "",
           "This is a request only. Confirm availability and fees with the client before accepting the appointment.",
@@ -170,7 +177,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { ok: true, message: "Your request has been sent. The team will contact you to confirm availability and discuss the consultation fee." },
+      { ok: true, message: "Your request has been sent. The team will contact you using your preferred contact method to discuss the next steps." },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
