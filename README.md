@@ -13,7 +13,7 @@ Open http://localhost:3000.
 
 ## Deploy on Vercel
 
-Import this GitHub repository into Vercel and use the Next.js framework preset. The project is configured to build with `npm run build`. Pushes to `main` deploy to the linked production project; other branches can be used for previews.
+Install the Vercel GitHub integration and grant it access to this repository, then import `bulksmith23-commits/360-Patients-Right-Medicine-LTD` into the intended Vercel team. Use the Next.js framework preset and the repository root. The project builds with `npm run build`. Once the Git connection is active, pushes to `main` deploy to production and other branches can create previews. Until the GitHub integration is connected, deployments must be triggered manually from the repository snapshot.
 
 ## Required booking-email setup
 
