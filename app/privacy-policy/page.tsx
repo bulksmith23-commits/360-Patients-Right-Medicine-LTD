@@ -6,7 +6,7 @@ export default function Privacy() {
       <p>360° Patients’ Right Medicine LTD (“we”, “us” or “our”) respects your privacy. This policy explains how information is handled when you visit this website, contact us or request a consultation.</p>
       <h2>Information we collect</h2>
       <p>When you submit an appointment request, we collect your name, email address, preferred service, preferred date and time, consultation method and any brief enquiry you choose to provide. Basic technical information may also be processed by our hosting provider to operate and protect the website.</p>
-      <p>Please do not submit diagnoses, medical records, prescriptions, detailed health histories, passwords, payment card details or other sensitive personal information through website forms or general email.</p>
+      <p>Please do not submit diagnoses, medical records, prescriptions, detailed health histories, passwords or other sensitive personal information through website forms or general email.</p>
       <h2>Why we use information</h2>
       <p>We use the information you submit to respond to your enquiry, contact you about a requested consultation, discuss availability and fees, prevent abuse of the website and maintain basic business records. Submitting a request does not confirm an appointment.</p>
       <h2>Service providers and international processing</h2>
