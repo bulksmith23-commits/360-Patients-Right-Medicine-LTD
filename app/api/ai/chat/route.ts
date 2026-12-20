@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { retrieveKnowledge } from "@/lib/ai/knowledge";
+import { retrieveKnowledge } from "../../../../lib/ai/knowledge";
 
 export const runtime = "nodejs";
 const emergencyPattern = /can't breathe|cannot breathe|difficulty breathing|not breathing|unconscious|seizure|severe bleeding|chest pain|overdose|poison(ed|ing)?|suicid(e|al)|anaphylaxis|swelling of (the )?(tongue|throat)|stroke symptoms/i;
