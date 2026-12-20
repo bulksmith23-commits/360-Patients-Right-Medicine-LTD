@@ -5,7 +5,7 @@ export default function Terms() {
       <h1>Terms and Conditions</h1>
       <p>By using this website, you agree to these terms. Website content is provided for general pharmaceutical education and consultancy information.</p>
       <h2>Consultation requests</h2>
-      <p>Submitting a request does not confirm an appointment or create a pharmacist-patient relationship. Our team will contact you to confirm availability, scope, fees and payment arrangements. Payment will be discussed directly with the pharmacist.</p>
+      <p>Submitting a request does not confirm an appointment or create a pharmacist-patient relationship. Our team will contact you to confirm availability, scope and next steps. Payment will be discussed directly with the pharmacist.</p>
       <h2>Professional boundaries</h2>
       <p>Online guidance is not a substitute for physical examination, diagnosis, emergency care or complete clinical assessment. Do not start, stop or change prescribed treatment solely on the basis of general website content.</p>
       <h2>Acceptable use and intellectual property</h2>
