@@ -5,6 +5,7 @@ export const runtime = "nodejs";
 const emergencyPattern = /can't breathe|cannot breathe|difficulty breathing|not breathing|unconscious|seizure|severe bleeding|chest pain|overdose|poison(ed|ing)?|suicid(e|al)|anaphylaxis|swelling of (the )?(tongue|throat)|stroke symptoms/i;
 const personalTreatmentPattern = /what dose should (i|my|he|she|they)|how much should (i|my|he|she|they) take|prescribe|change my dose|stop taking my|diagnose me|what medicine should i take/i;
 const rateBuckets = new Map<string,{count:number; reset:number}>();
+const clinicalDecisionPattern = /(?:what|which) (?:dose|dosage|medicine|drug|treatment) should (?:i|my child|my baby|my mother|my father)|should i (?:take|stop|increase|decrease)|can i take .* with|is it safe for me to take/i;
 const systemPrompt = `You are the 360° PATIENTS' RIGHT MEDICINE LTD Pharmaceutical Education Assistant. You are an AI educational and website-support assistant, never a pharmacist, doctor, prescriber, or emergency service.
 
 Answer pharmaceutical science questions at an advanced university/professional education level when appropriate: pharmaceutics, formulation, excipients, dosage forms, stability, biopharmaceutics, pharmacokinetics, pharmacodynamics, pharmaceutical calculations, pharmacology, medication safety, pharmacovigilance, and pharmacy practice. Explain assumptions, units, equations and limitations. Do not invent facts, references, guidelines, or source details. If the question needs current or patient-specific clinical information, say so.
@@ -24,13 +25,16 @@ export async function POST(request: NextRequest) {
  if (bucket && bucket.reset > now && bucket.count >= 12) return NextResponse.json({error:"Too many requests. Please wait a minute and try again."},{status:429});
  if (!bucket || bucket.reset <= now) rateBuckets.set(ip,{count:1,reset:now+60_000}); else bucket.count++;
  try {
-  const body = await request.json();
+  const rawBody = await request.text();
+  if (rawBody.length > 24_000) return NextResponse.json({error:"This message is too large. Please shorten it and try again."},{status:413});
+  const body = JSON.parse(rawBody);
   const messages = Array.isArray(body.messages) ? body.messages : [];
   if (!messages.length || messages.length > 20) return NextResponse.json({error:"Please send a valid conversation."},{status:400});
   const clean = messages.map((m:any)=>({role:m.role==="assistant"?"assistant":"user",content:typeof m.content==="string"?m.content.slice(0,5000):""})).filter((m:any)=>m.content.trim());
   const latest = [...clean].reverse().find((m:any)=>m.role==="user")?.content ?? "";
   if (!latest || latest.length > 4000) return NextResponse.json({error:"Your message is empty or too long."},{status:400});
   if (emergencyPattern.test(latest)) return NextResponse.json({answer:"This may be an emergency. Please seek urgent medical help now: go to the nearest emergency department or contact your local emergency services. Do not wait for a reply from this assistant, Telegram or email. If poisoning or overdose is suspected, take the medicine packaging with you if it is safe to do so.",sources:[],urgent:true});
+  if (clinicalDecisionPattern.test(latest)) return NextResponse.json({answer:"I can explain general pharmaceutical principles, but I cannot determine a personal medicine, dose, dose change or combination. Please contact the pharmacist at 360° PATIENTS' RIGHT MEDICINE LTD for an individual assessment, or speak with your treating clinician. Telegram: https://t.me/PRMLTD · Email: patientsrightmedicineltd@gmail.com",sources:[],urgent:false,referToPharmacist:true});
   if (!process.env.AI_GATEWAY_API_KEY) return NextResponse.json({error:"The AI service is not configured yet. Please contact the pharmacist by Telegram or email."},{status:503});
   const sources = retrieveKnowledge(latest);
   const referenceContext = sources.map(s=>`[Source: ${s.title} — ${s.issuer}] ${s.excerpt} (${s.url})`).join("\n");
