@@ -73,6 +73,11 @@ export async function POST(request: Request) {
       }
     }
 
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return jsonError("Please submit the request using the website form.", 415);
+    }
+
     const contentLength = Number(request.headers.get("content-length") || 0);
     if (contentLength > MAX_BODY_BYTES) {
       return jsonError("Your request is too large. Please shorten the enquiry and try again.", 413);
@@ -86,7 +91,17 @@ export async function POST(request: Request) {
       });
     }
 
-    const data: unknown = await request.json();
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return jsonError("Your request is too large. Please shorten the enquiry and try again.", 413);
+    }
+
+    let data: unknown;
+    try {
+      data = JSON.parse(rawBody);
+    } catch {
+      return jsonError("Please submit a valid appointment request.", 400);
+    }
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       return jsonError("Please submit a valid appointment request.", 400);
     }
