@@ -47,9 +47,9 @@ function allowRequest(ip: string) {
   if (!current || current.resetAt <= now) {
     requestCounts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
     if (requestCounts.size > 5_000) {
-      for (const [key, value] of requestCounts) {
+      requestCounts.forEach((value, key) => {
         if (value.resetAt <= now) requestCounts.delete(key);
-      }
+      });
     }
     return { allowed: true, retryAfter: 0 };
   }
