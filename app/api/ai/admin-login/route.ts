@@ -1,0 +1,4 @@
+import {NextRequest,NextResponse} from "next/server";
+import {createHmac,timingSafeEqual} from "node:crypto";
+export const runtime="nodejs";
+export async function POST(req:NextRequest){const {password}=await req.json().catch(()=>({password:""}));const expected=process.env.PRM_ADMIN_PASSWORD;const secret=process.env.PRM_SESSION_SECRET;if(!expected||!secret)return NextResponse.json({error:"Administrator access is not configured."},{status:503});const a=Buffer.from(String(password||""));const b=Buffer.from(expected);if(a.length!==b.length||!timingSafeEqual(a,b))return NextResponse.json({error:"Incorrect password."},{status:401});const expires=Date.now()+8*60*60*1000;const payload=String(expires);const sig=createHmac("sha256",secret).update(payload).digest("hex");const res=NextResponse.json({ok:true});res.cookies.set("prm_admin",payload+"."+sig,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/",maxAge:8*60*60});return res;}
