@@ -10,10 +10,10 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
 
 export const metadata = {
   metadataBase: siteUrl,
-  title: "360° Patients' Right Medicine Ltd. | Pharmacy Consultancy",
+  title: "360° PATIENTS' RIGHT MEDICINE LTD",
   description:
     "Professional pharmaceutical consultancy, medication education and medicine safety guidance.",
-  applicationName: "360° Patients' Right Medicine Ltd.",
+  applicationName: "360° PATIENTS' RIGHT MEDICINE LTD",
   robots: { index: true, follow: true },
 };
 
